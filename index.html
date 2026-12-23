@@ -3,8 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Teletalk Pro Auto-Filler v5</title>
-    <script src="https://cloudflare.com"></script>
+    <title>Teletalk Pro Auto-Filler v6</title>
     <style>
         body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; max-width: 920px; margin: 15px auto; padding: 12px; background: #f0f4f3; color: #222; }
         .card { background: #fff; padding: 18px; border-radius: 10px; box-shadow: 0 2px 8px rgba(0,0,0,0.07); margin-bottom: 18px; }
@@ -29,9 +28,11 @@
 <body>
 
 <div class="card">
-    <h2>🇧🇩 Teletalk Pro Auto-Filler (v5)</h2>
-    <p style="font-size: 13px; color: #555;">আপনার আগের Teletalk Application Copy (PDF) ফাইলটি নিচে সিলেক্ট করুন—সব তথ্য অটোমেটিক পূরণ হয়ে যাবে।</p>
+    <h2>🇧🇩 Teletalk Pro Auto-Filler (v6)</h2>
+    <p style="font-size: 13px; color: #555;">আপনার আগের Teletalk Application Copy (PDF) ফাইলটি সিলেক্ট করে <b>Extract Data</b> বাটনে চাপুন:</p>
     <input type="file" id="pdfUpload" accept="application/pdf">
+    <br>
+    <button type="button" onclick="processSelectedPDF()">⚡ Extract Data from PDF</button>
     <div id="status" style="font-size: 14px; color: #006a4e; font-weight: bold; margin-top: 10px;"></div>
 </div>
 
@@ -142,7 +143,13 @@
 </div>
 
 <script>
-    pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cloudflare.com';
+    const cdnBase = "https://cloudflare.com";
+    const pdfScript = document.createElement('script');
+    pdfScript.src = cdnBase + "pdf.min.js";
+    pdfScript.onload = () => {
+        pdfjsLib.GlobalWorkerOptions.workerSrc = cdnBase + "pdf.worker.min.js";
+    };
+    document.head.appendChild(pdfScript);
 
     const fields = [
         'name','father','mother','dob','gender','religion','marital','spouse','nid','breg','mobile','email','quota',
@@ -153,19 +160,18 @@
         'gra_exam','gra_sub','gra_uni','gra_year','gra_gpa','gra_dur',
         'mas_exam','mas_sub','mas_uni','mas_year','mas_gpa','mas_dur'
     ];
-    let profiles = JSON.parse(localStorage.getItem('tt_profiles_v5') || '[]');
+    let profiles = JSON.parse(localStorage.getItem('tt_profiles_v6') || '[]');
     let currentIndex = 0;
 
     function copyPresentToPermanent() {
         if (document.getElementById('sameAddress').checked) {
             ['care','vill','dist','upz','po','pc'].forEach(k => {
-                document.getElementById('perm_' + k).value = document.getElementById('present_' + k).value;
-            });
-        }
-    }
-
-    function renderProfiles() {
-        const list = document.getElementById('profileList');
+document.getElementById('perm_' + k).value = document.getElementById('present_' + k).value;
+});
+}
+}
+function renderProfiles() {
+const list = document.getElementById('profileList');
 list.innerHTML = '';
 profiles.forEach((p, i) => {
 const chip = document.createElement('div');
@@ -190,7 +196,7 @@ fields.forEach(f => data[f] = document.getElementById(f).value.trim());
 if (!data.name) return alert('অনুগ্রহ করে অন্তত আবেদনকারীর নাম লিখুন!');
 if (profiles.length === 0) profiles.push(data);
 else profiles[currentIndex] = data;
-localStorage.setItem('tt_profiles_v5', JSON.stringify(profiles));
+localStorage.setItem('tt_profiles_v6', JSON.stringify(profiles));
 renderProfiles();
 alert('প্রোফাইল সেভ হয়েছে! এখন নিচের Bookmarklet কোডটি কপি করে আপডেট করে নিন।');
 }
@@ -203,7 +209,7 @@ function deleteCurrentProfile() {
 if (profiles.length === 0) return;
 profiles.splice(currentIndex, 1);
 currentIndex = 0;
-localStorage.setItem('tt_profiles_v5', JSON.stringify(profiles));
+localStorage.setItem('tt_profiles_v6', JSON.stringify(profiles));
 loadProfile(0);
 }
 function exportBackup() {
@@ -219,18 +225,28 @@ if (!file) return;
 const reader = new FileReader();
 reader.onload = () => {
 profiles = JSON.parse(reader.result);
-localStorage.setItem('tt_profiles_v5', JSON.stringify(profiles));
+localStorage.setItem('tt_profiles_v6', JSON.stringify(profiles));
 currentIndex = 0;
 loadProfile(0);
 };
 reader.readAsText(file);
 }
-document.getElementById('pdfUpload').addEventListener('change', async (e) => {
-const file = e.target.files[0];
+document.getElementById('pdfUpload').addEventListener('change', processSelectedPDF);
+async function processSelectedPDF() {
+const fileInput = document.getElementById('pdfUpload');
 const statusEl = document.getElementById('status');
-if (!file) return;
+const file = fileInput.files[0];
+if (!file) {
+alert('প্রথমে Choose File থেকে আপনার PDF ফাইলটি সিলেক্ট করুন!');
+return;
+}
+if (typeof pdfjsLib === 'undefined') {
+statusEl.style.color = '#e53e3e';
+statusEl.innerText = '⏳ PDF লাইব্রেরি লোড হচ্ছে, ২ সেকেন্ড পর আবার Extract Data বাটনে চাপুন...';
+return;
+}
 statusEl.style.color = '#d97706';
-statusEl.innerText = '⏳ PDF পড়া হচ্ছে...';
+statusEl.innerText = '⏳ PDF থেকে তথ্য পড়া হচ্ছে...';
 try {
 const arrayBuffer = await file.arrayBuffer();
 const pdf = await pdfjsLib.getDocument({data: arrayBuffer}).promise;
@@ -247,7 +263,7 @@ statusEl.innerText = '✅ সফলভাবে সব তথ্য এক্স
 statusEl.style.color = '#e53e3e';
 statusEl.innerText = '❌ এরর: ' + err.message;
 }
-});
+}
 function extractTeletalkData(text) {
 const clean = text.replace(/\s+/g, ' ');
 const getVal = (regex) => { const m = clean.match(regex); return m && m[1] ? m[1].trim() : ''; };
@@ -267,7 +283,6 @@ const breg = getVal(/Birth Registration\s*:\s*(\d+)/i);
 if (breg) document.getElementById('breg').value = breg;
 document.getElementById('mobile').value = getVal(/Mobile Number\s*:\s*(01\d{9})/i);
 document.getElementById('email').value = getVal(/Email\s*:\s*([^\s]+@[^\s]+)/i);
-// Present & Permanent Address
 const careMatches = [...clean.matchAll(/Care Of\s*:\s*([A-Z.\s]+?)(?=Vill/|Village)/gi)];
 if (careMatches[0]) document.getElementById('present_care').value = careMatches[0][1].trim();
 if (careMatches[1]) document.getElementById('perm_care').value = careMatches[1][1].trim();
@@ -286,7 +301,6 @@ if (poMatches[1]) document.getElementById('perm_po').value = poMatches[1][1].tri
 const pcMatches = [...clean.matchAll(/Post Code\s*:\s*(\d{4})/gi)];
 if (pcMatches[0]) document.getElementById('present_pc').value = pcMatches[0][1].trim();
 if (pcMatches[1]) document.getElementById('perm_pc').value = pcMatches[1][1].trim();
-// SSC & HSC
 const sscMatch = clean.match(/S.S.C\s+([A-Za-z]+)\s+(\d+)\s+GPA\s*(\d.\d{2})\s*\(Outof5\)\s+([A-Za-z\s]+?)\s+(\d{4})/i);
 if (sscMatch) {
 document.getElementById('ssc_board').value = sscMatch[1].trim();
@@ -303,7 +317,6 @@ document.getElementById('hsc_gpa').value = hscMatch[3].trim();
 document.getElementById('hsc_group').value = hscMatch[4].trim();
 document.getElementById('hsc_year').value = hscMatch[5].trim();
 }
-// Graduation & Masters
 const graMatch = clean.match(/(B.Sc(?:\s+Engineering)?|B.A|B.B.A|B.Com)\s+(.+?)\s+(?:N/A|\d+)\s+CGPA\s*(\d.\d{2})\s*\(Outof4\)\s+(.+?)\s+(\d{4})\s+(\d{2})/i);
 if (graMatch) {
 document.getElementById('gra_exam').value = graMatch[1].trim();
