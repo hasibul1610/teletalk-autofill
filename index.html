@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Teletalk Pro Multi-Profile Auto-Filler</title>
+    <script src="https://cloudflare.com"></script>
+    <style>
+        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; max-width: 920px; margin: 15px auto; padding: 12px; background: #f0f4f3; color: #222; }
+        .card { background: #fff; padding: 18px; border-radius: 10px; box-shadow: 0 2px 8px rgba(0,0,0,0.07); margin-bottom: 18px; }
+        h2, h3, h4 { margin-top: 0; color: #006a4e; }
+        h4 { margin: 16px 0 8px; border-bottom: 1px solid #e2e8f0; padding-bottom: 4px; font-size: 15px; }
+        .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; }
+        label { font-size: 12px; font-weight: 600; color: #4a5568; display: block; margin-bottom: 3px; }
+        input, select { width: 100%; padding: 8px; border: 1px solid #cbd5e0; border-radius: 6px; box-sizing: border-box; font-size: 14px; }
+        button { background: #006a4e; color: white; border: none; padding: 10px 15px; border-radius: 6px; cursor: pointer; font-weight: 600; margin-top: 10px; font-size: 14px; }
+        button:hover { background: #00523c; }
+        button.secondary { background: #4a5568; }
+        button.danger { background: #e53e3e; }
+        .bookmarklet-box { background: #e6fffa; border: 2px dashed #006a4e; padding: 16px; border-radius: 8px; text-align: center; }
+        .bookmarklet-btn { display: inline-block; background: #d97706; color: #fff; padding: 10px 20px; text-decoration: none; border-radius: 6px; font-weight: bold; margin: 8px 0; }
+        .profile-list { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+        .profile-chip { background: #edf2f7; padding: 6px 14px; border-radius: 20px; cursor: pointer; border: 1px solid #cbd5e0; font-size: 13px; font-weight: 500; }
+        .profile-chip.active { background: #006a4e; color: white; border-color: #006a4e; }
+        .checkbox-row { display: flex; align-items: center; gap: 8px; margin: 10px 0; font-size: 13px; font-weight: 600; }
+        .checkbox-row input { width: auto; }
+    </style>
+</head>
+<body>
+
+<div class="card">
+    <h2>🇧🇩 Teletalk Pro Auto-Filler (Multi-Profile)</h2>
+    <p style="font-size: 13px; color: #555;">আগের টেলিটক অ্যাপ্লিকেশন কপির PDF আপলোড করুন অথবা নিচের ঘরে তথ্য পূরণ করে সেভ করুন।</p>
+    <label>১. আগের Teletalk Application Copy (PDF) আপলোড করুন:</label>
+    <input type="file" id="pdfUpload" accept="application/pdf">
+    <div id="status" style="font-size: 13px; color: #006a4e; font-weight: bold; margin-top: 6px;"></div>
+</div>
+
+<div class="card">
+    <h3>২. সেভ করা প্রোফাইলসমূহ</h3>
+    <div class="profile-list" id="profileList"></div>
+    <button class="secondary" onclick="createNewProfile()">+ নতুন প্রোফাইল</button>
+    <button class="secondary" onclick="exportBackup()">ব্যাকআপ ডাউনলোড (JSON)</button>
+    <input type="file" id="importJson" accept=".json" style="display:none" onchange="importBackup(event)">
+    <button class="secondary" onclick="document.getElementById('importJson').click()">ব্যাকআপ আপলোড</button>
+</div>
+
+<div class="card">
+    <h3>৩. আবেদনকারীর বিস্তারিত তথ্য</h3>
+    
+    <h4>মৌলিক তথ্য (Basic Info)</h4>
+    <div class="grid">
+        <div><label>Applicant's Name</label><input id="name" placeholder="MD. RAHIM UDDIN"></div>
+        <div><label>Father's Name</label><input id="father" placeholder="MD. KARIM UDDIN"></div>
+        <div><label>Mother's Name</label><input id="mother" placeholder="MST. FATEMA BEGUM"></div>
+        <div><label>Date of Birth (YYYY-MM-DD)</label><input id="dob" placeholder="1998-05-15"></div>
+        <div><label>Gender</label><select id="gender"><option value="Male">Male</option><option value="Female">Female</option></select></div>
+        <div><label>Religion</label><select id="religion"><option value="Islam">Islam</option><option value="Hinduism">Hinduism</option><option value="Christianity">Christianity</option><option value="Buddhism">Buddhism</option></select></div>
+        <div><label>Marital Status</label><select id="marital"><option value="Single">Single</option><option value="Married">Married</option></select></div>
+        <div><label>National ID (NID)</label><input id="nid"></div>
+        <div><label>Birth Registration</label><input id="breg"></div>
+        <div><label>Mobile Number</label><input id="mobile" placeholder="01700000000"></div>
+        <div><label>Email</label><input id="email" placeholder="example@gmail.com"></div>
+        <div><label>Quota</label><select id="quota"><option value="Non Quota">Non Quota</option><option value="Freedom Fighter">Freedom Fighter</option><option value="Ethnic Minority">Ethnic Minority</option><option value="Physically Handicapped">Physically Handicapped</option></select></div>
+    </div>
+
+    <h4>বর্তমান ঠিকানা (Present Address)</h4>
+    <div class="grid">
+        <div><label>Care Of</label><input id="present_care"></div>
+        <div><label>Village/Road/House</label><input id="present_vill"></div>
+        <div><label>District (জেলার নাম)</label><input id="present_dist" placeholder="Dhaka"></div>
+        <div><label>Upazila/P.S. (উপজেলা)</label><input id="present_upz" placeholder="Uttara"></div>
+        <div><label>Post Office</label><input id="present_po"></div>
+        <div><label>Post Code</label><input id="present_pc"></div>
+    </div>
+
+    <div class="checkbox-row">
+        <input type="checkbox" id="sameAddress" onchange="copyPresentToPermanent()">
+        <label for="sameAddress" style="margin:0;">স্থায়ী ঠিকানা বর্তমান ঠিকানার অনুরূপ (Same as Present Address)</label>
+    </div>
+
+    <h4>স্থায়ী ঠিকানা (Permanent Address)</h4>
+    <div class="grid">
+        <div><label>Care Of</label><input id="perm_care"></div>
+        <div><label>Village/Road/House</label><input id="perm_vill"></div>
+        <div><label>District (জেলার নাম)</label><input id="perm_dist" placeholder="Dhaka"></div>
+        <div><label>Upazila/P.S. (উপজেলা)</label><input id="perm_upz" placeholder="Uttara"></div>
+        <div><label>Post Office</label><input id="perm_po"></div>
+        <div><label>Post Code</label><input id="perm_pc"></div>
+    </div>
+
+    <h4>SSC / Equivalent</h4>
+    <div class="grid">
+        <div><label>Examination</label><input id="ssc_exam" value="S.S.C"></div>
+        <div><label>Board</label><input id="ssc_board" placeholder="Dhaka"></div>
+        <div><label>Roll No</label><input id="ssc_roll"></div>
+        <div><label>Reg No</label><input id="ssc_reg"></div>
+        <div><label>Group/Subject</label><input id="ssc_group" placeholder="Science"></div>
+        <div><label>Passing Year</label><input id="ssc_year" placeholder="2014"></div>
+        <div><label>GPA (Out of 5)</label><input id="ssc_gpa" placeholder="5.00"></div>
+    </div>
+
+    <h4>HSC / Equivalent</h4>
+    <div class="grid">
+        <div><label>Examination</label><input id="hsc_exam" value="H.S.C"></div>
+        <div><label>Board</label><input id="hsc_board" placeholder="Dhaka"></div>
+        <div><label>Roll No</label><input id="hsc_roll"></div>
+        <div><label>Reg No</label><input id="hsc_reg"></div>
+        <div><label>Group/Subject</label><input id="hsc_group" placeholder="Science"></div>
+        <div><label>Passing Year</label><input id="hsc_year" placeholder="2016"></div>
+        <div><label>GPA (Out of 5)</label><input id="hsc_gpa" placeholder="5.00"></div>
+    </div>
+
+    <h4>Graduation / Honours</h4>
+    <div class="grid">
+        <div><label>Examination</label><input id="gra_exam" placeholder="B.Sc / B.A / B.B.A"></div>
+        <div><label>Subject/Degree</label><input id="gra_sub" placeholder="Computer Science"></div>
+        <div><label>University/Institute</label><input id="gra_uni" placeholder="University of Dhaka"></div>
+        <div><label>Passing Year</label><input id="gra_year" placeholder="2020"></div>
+        <div><label>CGPA (Out of 4)</label><input id="gra_gpa" placeholder="3.75"></div>
+        <div><label>Course Duration</label><input id="gra_dur" value="04 Years"></div>
+    </div>
+
+    <h4>Masters (যদি থাকে)</h4>
+    <div class="grid">
+        <div><label>Examination</label><input id="mas_exam" placeholder="M.Sc / M.A / M.B.A"></div>
+        <div><label>Subject/Degree</label><input id="mas_sub"></div>
+        <div><label>University/Institute</label><input id="mas_uni"></div>
+        <div><label>Passing Year</label><input id="mas_year"></div>
+        <div><label>CGPA (Out of 4)</label><input id="mas_gpa"></div>
+        <div><label>Course Duration</label><input id="mas_dur" value="01 Year"></div>
+    </div>
+
+    <button onclick="saveCurrentProfile()">প্রোফাইল সেভ করুন</button>
+    <button class="danger" onclick="deleteCurrentProfile()">প্রোফাইল মুছুন</button>
+</div>
+
+<div class="card bookmarklet-box">
+    <h3>৪. অটো-ফিল ম্যাজিক বাটন</h3>
+    <p style="font-size: 13px;">প্রোফাইল সেভ করার পর নিচের বাটনে ট্যাপ করে কোডটি কপি করুন এবং Safari-র Bookmark URL-এ পেস্ট করুন।</p>
+    <a id="bookmarkletLink" class="bookmarklet-btn" href="#">⚡ Fill Teletalk Form</a><br>
+    <button class="secondary" onclick="copyBookmarklet()">Bookmarklet কোড কপি করুন</button>
+</div>
+
+<script>
+    pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cloudflare.com';
+    const fields = [
+        'name','father','mother','dob','gender','religion','marital','nid','breg','mobile','email','quota',
+        'present_care','present_vill','present_dist','present_upz','present_po','present_pc',
+        'perm_care','perm_vill','perm_dist','perm_upz','perm_po','perm_pc',
+        'ssc_exam','ssc_board','ssc_roll','ssc_reg','ssc_group','ssc_year','ssc_gpa',
+        'hsc_exam','hsc_board','hsc_roll','hsc_reg','hsc_group','hsc_year','hsc_gpa',
+        'gra_exam','gra_sub','gra_uni','gra_year','gra_gpa','gra_dur',
+'mas_exam','mas_sub','mas_uni','mas_year','mas_gpa','mas_dur'
+];
+let profiles = JSON.parse(localStorage.getItem('tt_profiles_v2') || '[]');
+let currentIndex = 0;
+function copyPresentToPermanent() {
+if (document.getElementById('sameAddress').checked) {
+['care','vill','dist','upz','po','pc'].forEach(k => {
+document.getElementById('perm_' + k).value = document.getElementById('present_' + k).value;
+});
+}
+}
+function renderProfiles() {
+const list = document.getElementById('profileList');
+list.innerHTML = '';
+profiles.forEach((p, i) => {
+const chip = document.createElement('div');
+chip.className = 'profile-chip' + (i === currentIndex ? ' active' : '');
+chip.innerText = p.name || Applicant ${i + 1};
+chip.onclick = () => { currentIndex = i; loadProfile(i); };
+list.appendChild(chip);
+});
+updateBookmarklet();
+}
+function loadProfile(index) {
+const p = profiles[index] || {};
+fields.forEach(f => {
+const el = document.getElementById(f);
+if (el) el.value = p[f] || (el.tagName === 'SELECT' ? el.options[0].value : '');
+});
+renderProfiles();
+}
+function saveCurrentProfile() {
+const data = {};
+fields.forEach(f => data[f] = document.getElementById(f).value.trim());
+if (!data.name) return alert('অনুগ্রহ করে অন্তত আবেদনকারীর নাম লিখুন!');
+if (profiles.length === 0) profiles.push(data);
+else profiles[currentIndex] = data;
+localStorage.setItem('tt_profiles_v2', JSON.stringify(profiles));
+renderProfiles();
+alert('প্রোফাইল সেভ হয়েছে! এখন নিচের Bookmarklet কোডটি কপি করে আপডেট করে নিন।');
+}
+function createNewProfile() {
+profiles.push({});
+currentIndex = profiles.length - 1;
+loadProfile(currentIndex);
+}
+function deleteCurrentProfile() {
+if (profiles.length === 0) return;
+profiles.splice(currentIndex, 1);
+currentIndex = 0;
+localStorage.setItem('tt_profiles_v2', JSON.stringify(profiles));
+loadProfile(0);
+}
+function exportBackup() {
+const blob = new Blob([JSON.stringify(profiles, null, 2)], {type: 'application/json'});
+const a = document.createElement('a');
+a.href = URL.createObjectURL(blob);
+a.download = 'teletalk_pro_backup.json';
+a.click();
+}
+function importBackup(e) {
+const file = e.target.files[0];
+if (!file) return;
+const reader = new FileReader();
+reader.onload = () => {
+profiles = JSON.parse(reader.result);
+localStorage.setItem('tt_profiles_v2', JSON.stringify(profiles));
+currentIndex = 0;
+loadProfile(0);
+};
+reader.readAsText(file);
+}
+document.getElementById('pdfUpload').addEventListener('change', async (e) => {
+const file = e.target.files[0];
+if (!file) return;
+document.getElementById('status').innerText = 'PDF থেকে তথ্য পড়া হচ্ছে...';
+const arrayBuffer = await file.arrayBuffer();
+const pdf = await pdfjsLib.getDocument(arrayBuffer).promise;
+let fullText = '';
+for (let i = 1; i <= pdf.numPages; i++) {
+const page = await pdf.getPage(i);
+const content = await page.getTextContent();
+fullText += content.items.map(item => item.str).join(' ') + '\n';
+}
+extractTeletalkData(fullText);
+document.getElementById('status').innerText = '✅ তথ্য এক্সট্রাক্ট সম্পন্ন! নিচে সব ঘর যাচাই করে সেভ করুন।';
+});
+function extractTeletalkData(text) {
+const getVal = (regex) => { const m = text.match(regex); return m ? m[1].trim() : ''; };
+document.getElementById('name').value = getVal(/Applicant's Name\s*:?\s*([A-Z.\s]+?)(?=Father's Name)/i);
+document.getElementById('father').value = getVal(/Father's Name\s*:?\s*([A-Z.\s]+?)(?=Mother's Name)/i);
+document.getElementById('mother').value = getVal(/Mother's Name\s*:?\s*([A-Z.\s]+?)(?=Date of Birth)/i);
+document.getElementById('nid').value = getVal(/National ID\s*:?\s*(\d+)/i);
+document.getElementById('mobile').value = getVal(/Mobile Number\s*:?\s*(01\d{9})/i);
+document.getElementById('email').value = getVal(/Email\s*:?\s*([^\s]+@[^\s]+)/i);
+}
+function generateScript() {
+const d = profiles[currentIndex] || {};
+const code = `(function(){
+const d = ${JSON.stringify(d)};
+const setVal = (selectors, val) => {
+if(!val) return;
+for(let s of selectors) {
+let el = document.querySelector(s);
+if(el) {
+if(el.tagName === 'SELECT') {
+for(let opt of el.options) {
+if(opt.text.toLowerCase().includes(val.toLowerCase()) || opt.value.toLowerCase() === val.toLowerCase()) {
+el.value = opt.value;
+break;
+}
+}
+} else {
+el.value = val;
+}
+el.dispatchEvent(new Event('change', {bubbles:true}));
+break;
+}
+}
+};
+setVal(['#name', 'input[name="name"]'], d.name);
+setVal(['#father', 'input[name="father"]'], d.father);
+setVal(['#mother', 'input[name="mother"]'], d.mother);
+setVal(['#gender', 'select[name="gender"]'], d.gender);
+setVal(['#religion', 'select[name="religion"]'], d.religion);
+setVal(['#marital', 'select[name="marital"]'], d.marital);
+setVal(['#nid_no', '#nid', 'input[name="nid_no"]'], d.nid);
+setVal(['#breg_no', 'input[name="breg_no"]'], d.breg);
+setVal(['#mobile', 'input[name="mobile"]'], d.mobile);
+setVal(['#confirm_mobile', 'input[name="confirm_mobile"]'], d.mobile);
+setVal(['#email', 'input[name="email"]'], d.email);
+setVal(['#quota', 'select[name="quota"]'], d.quota);
+setVal(['#present_care', 'input[name="present_care"]'], d.present_care);
+setVal(['#present_village', 'input[name="present_village"]'], d.present_vill);
+setVal(['#present_dist', 'select[name="present_dist"]'], d.present_dist);
+setTimeout(() => setVal(['#present_upz', 'select[name="present_upz"]'], d.present_upz), 600);
+setVal(['#present_post', 'input[name="present_post"]'], d.present_po);
+setVal(['#present_pcode', 'input[name="present_pcode"]'], d.present_pc);
+setVal(['#permanent_care', 'input[name="permanent_care"]'], d.perm_care);
+setVal(['#permanent_village', 'input[name="permanent_village"]'], d.perm_vill);
+setVal(['#permanent_dist', 'select[name="permanent_dist"]'], d.perm_dist);
+setTimeout(() => setVal(['#permanent_upz', 'select[name="permanent_upz"]'], d.perm_upz), 600);
+setVal(['#permanent_post', 'input[name="permanent_post"]'], d.perm_po);
+setVal(['#permanent_pcode', 'input[name="permanent_pcode"]'], d.perm_pc);
+setVal(['#ssc_exam', 'select[name="ssc_exam"]'], d.ssc_exam);
+setVal(['#ssc_board', 'select[name="ssc_board"]'], d.ssc_board);
+setVal(['#ssc_roll', 'input[name="ssc_roll"]'], d.ssc_roll);
+setVal(['#ssc_reg', 'input[name="ssc_reg"]'], d.ssc_reg);
+setVal(['#ssc_group', 'select[name="ssc_group"]'], d.ssc_group);
+setVal(['#ssc_year', 'select[name="ssc_year"]'], d.ssc_year);
+setVal(['#ssc_result', 'input[name="ssc_result"]'], d.ssc_gpa);
+setVal(['#hsc_exam', 'select[name="hsc_exam"]'], d.hsc_exam);
+setVal(['#hsc_board', 'select[name="hsc_board"]'], d.hsc_board);
+setVal(['#hsc_roll', 'input[name="hsc_roll"]'], d.hsc_roll);
+setVal(['#hsc_reg', 'input[name="hsc_reg"]'], d.hsc_reg);
+setVal(['#hsc_group', 'select[name="hsc_group"]'], d.hsc_group);
+setVal(['#hsc_year', 'select[name="hsc_year"]'], d.hsc_year);
+setVal(['#hsc_result', 'input[name="hsc_result"]'], d.hsc_gpa);
+setVal(['#gra_exam', 'select[name="gra_exam"]'], d.gra_exam);
+setVal(['#gra_subject', 'select[name="gra_subject"]'], d.gra_sub);
+setVal(['#gra_institute', 'select[name="gra_institute"]'], d.gra_uni);
+setVal(['#gra_year', 'select[name="gra_year"]'], d.gra_year);
+setVal(['#gra_result', 'input[name="gra_result"]'], d.gra_gpa);
+setVal(['#gra_duration', 'select[name="gra_duration"]'], d.gra_dur);
+setVal(['#mas_exam', 'select[name="mas_exam"]'], d.mas_exam);
+setVal(['#mas_subject', 'select[name="mas_subject"]'], d.mas_sub);
+setVal(['#mas_institute', 'select[name="mas_institute"]'], d.mas_uni);
+setVal(['#mas_year', 'select[name="mas_year"]'], d.mas_year);
+setVal(['#mas_result', 'input[name="mas_result"]'], d.mas_gpa);
+setVal(['#mas_duration', 'select[name="mas_duration"]'], d.mas_dur);
+alert('✅ Form Filled for: ' + (d.name || 'Applicant'));
+})();`;
+return 'javascript:' + encodeURIComponent(code);
+}
+function updateBookmarklet() {
+document.getElementById('bookmarkletLink').href = generateScript();
+}
+function copyBookmarklet() {
+navigator.clipboard.writeText(generateScript()).then(() => {
+alert('Bookmarklet কোড কপি হয়েছে! Safari-তে একটি Bookmark তৈরি করে তার URL-এ এটি পেস্ট করুন।');
+});
+}
+if (profiles.length > 0) loadProfile(0);
+else renderProfiles();
