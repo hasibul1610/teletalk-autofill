@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Teletalk Pro Auto-Filler v6</title>
+    <title>Teletalk Auto-Filler v7</title>
     <style>
         body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; max-width: 920px; margin: 15px auto; padding: 12px; background: #f0f4f3; color: #222; }
         .card { background: #fff; padding: 18px; border-radius: 10px; box-shadow: 0 2px 8px rgba(0,0,0,0.07); margin-bottom: 18px; }
@@ -28,26 +28,26 @@
 <body>
 
 <div class="card">
-    <h2>🇧🇩 Teletalk Pro Auto-Filler (v6)</h2>
-    <p style="font-size: 13px; color: #555;">আপনার আগের Teletalk Application Copy (PDF) ফাইলটি সিলেক্ট করে <b>Extract Data</b> বাটনে চাপুন:</p>
-    <input type="file" id="pdfUpload" accept="application/pdf">
+    <h2>🇧🇩 Teletalk Pro Auto-Filler (v7 - Zero Dependency)</h2>
+    <p style="font-size: 13px; color: #555;">Select your previous Teletalk Application Copy (PDF). It extracts data directly in your browser without any external library.</p>
+    <input type="file" id="pdfUpload" accept=".pdf,application/pdf">
     <br>
-    <button type="button" onclick="processSelectedPDF()">⚡ Extract Data from PDF</button>
-    <div id="status" style="font-size: 14px; color: #006a4e; font-weight: bold; margin-top: 10px;"></div>
+    <button type="button" id="extractBtn">⚡ Extract Data from PDF</button>
+    <div id="status" style="font-size: 14px; color: #006a4e; font-weight: bold; margin-top: 10px;">Ready.</div>
 </div>
 
 <div class="card">
-    <h3>২. সেভ করা প্রোফাইলসমূহ (Multiple Persons)</h3>
+    <h3>Saved Profiles</h3>
     <div class="profile-list" id="profileList"></div>
-    <button class="secondary" type="button" onclick="createNewProfile()">+ নতুন প্রোফাইল</button>
-    <button class="secondary" type="button" onclick="exportBackup()">ব্যাকআপ ডাউনলোড (JSON)</button>
-    <input type="file" id="importJson" accept=".json" style="display:none" onchange="importBackup(event)">
-    <button class="secondary" type="button" onclick="document.getElementById('importJson').click()">ব্যাকআপ আপলোড</button>
+    <button class="secondary" type="button" id="newBtn">+ New Profile</button>
+    <button class="secondary" type="button" id="exportBtn">Download Backup (JSON)</button>
+    <input type="file" id="importJson" accept=".json" style="display:none">
+    <button class="secondary" type="button" id="importBtn">Upload Backup</button>
 </div>
 
 <div class="card">
-    <h3>৩. আবেদনকারীর বিস্তারিত তথ্য</h3>
-    <h4>মৌলিক তথ্য (Basic Info)</h4>
+    <h3>Applicant Details</h3>
+    <h4>Basic Info</h4>
     <div class="grid">
         <div><label>Applicant's Name</label><input id="name"></div>
         <div><label>Father's Name</label><input id="father"></div>
@@ -56,7 +56,7 @@
         <div><label>Gender</label><select id="gender"><option value="Male">Male</option><option value="Female">Female</option></select></div>
         <div><label>Religion</label><select id="religion"><option value="Islam">Islam</option><option value="Hinduism">Hinduism</option><option value="Christianity">Christianity</option><option value="Buddhism">Buddhism</option></select></div>
         <div><label>Marital Status</label><select id="marital"><option value="Single">Single</option><option value="Married">Married</option></select></div>
-        <div><label>Spouse Name (if Married)</label><input id="spouse"></div>
+        <div><label>Spouse Name</label><input id="spouse"></div>
         <div><label>National ID (NID)</label><input id="nid"></div>
         <div><label>Birth Registration</label><input id="breg"></div>
         <div><label>Mobile Number</label><input id="mobile"></div>
@@ -64,7 +64,7 @@
         <div><label>Quota</label><select id="quota"><option value="Non Quota">Non Quota</option><option value="Freedom Fighter">Freedom Fighter</option><option value="Ethnic Minority">Ethnic Minority</option><option value="Physically Handicapped">Physically Handicapped</option></select></div>
     </div>
 
-    <h4>বর্তমান ঠিকানা (Present Address)</h4>
+    <h4>Present Address</h4>
     <div class="grid">
         <div><label>Care Of</label><input id="present_care"></div>
         <div><label>Village/Road/House</label><input id="present_vill"></div>
@@ -75,11 +75,11 @@
     </div>
 
     <div class="checkbox-row">
-        <input type="checkbox" id="sameAddress" onchange="copyPresentToPermanent()">
-        <label for="sameAddress" style="margin:0;">স্থায়ী ঠিকানা বর্তমান ঠিকানার অনুরূপ (Same as Present)</label>
+        <input type="checkbox" id="sameAddress">
+        <label for="sameAddress" style="margin:0;">Same as Present Address</label>
     </div>
 
-    <h4>স্থায়ী ঠিকানা (Permanent Address)</h4>
+    <h4>Permanent Address</h4>
     <div class="grid">
         <div><label>Care Of</label><input id="perm_care"></div>
         <div><label>Village/Road/House</label><input id="perm_vill"></div>
@@ -121,7 +121,7 @@
         <div><label>Course Duration</label><input id="gra_dur" value="04 Years"></div>
     </div>
 
-    <h4>Masters (যদি থাকে)</h4>
+    <h4>Masters (Optional)</h4>
     <div class="grid">
         <div><label>Examination</label><input id="mas_exam"></div>
         <div><label>Subject/Degree</label><input id="mas_sub"></div>
@@ -131,26 +131,19 @@
         <div><label>Course Duration</label><input id="mas_dur" value="01 Year"></div>
     </div>
 
-    <button type="button" onclick="saveCurrentProfile()">প্রোফাইল সেভ করুন</button>
-    <button class="danger" type="button" onclick="deleteCurrentProfile()">প্রোফাইল মুছুন</button>
+    <button type="button" id="saveBtn">Save Profile</button>
+    <button class="danger" type="button" id="deleteBtn">Delete Profile</button>
 </div>
 
 <div class="card bookmarklet-box">
-    <h3>৪. অটো-ফিল ম্যাজিক বাটন</h3>
-    <p style="font-size: 13px;">প্রোফাইল সেভ করার পর নিচের বাটনে ট্যাপ করে কোডটি কপি করুন এবং Safari-র Bookmark URL-এ পেস্ট করুন।</p>
+    <h3>Auto-Fill Bookmarklet</h3>
+    <p style="font-size: 13px;">Save your profile first, then copy the bookmarklet code and paste it into a Safari Bookmark URL.</p>
     <a id="bookmarkletLink" class="bookmarklet-btn" href="#">⚡ Fill Teletalk Form</a><br>
-    <button class="secondary" type="button" onclick="copyBookmarklet()">Bookmarklet কোড কপি করুন</button>
+    <button class="secondary" type="button" id="copyBtn">Copy Bookmarklet Code</button>
 </div>
 
 <script>
-    const cdnBase = "https://cloudflare.com";
-    const pdfScript = document.createElement('script');
-    pdfScript.src = cdnBase + "pdf.min.js";
-    pdfScript.onload = () => {
-        pdfjsLib.GlobalWorkerOptions.workerSrc = cdnBase + "pdf.worker.min.js";
-    };
-    document.head.appendChild(pdfScript);
-
+document.addEventListener('DOMContentLoaded', function() {
     const fields = [
         'name','father','mother','dob','gender','religion','marital','spouse','nid','breg','mobile','email','quota',
         'present_care','present_vill','present_dist','present_upz','present_po','present_pc',
@@ -160,194 +153,368 @@
         'gra_exam','gra_sub','gra_uni','gra_year','gra_gpa','gra_dur',
         'mas_exam','mas_sub','mas_uni','mas_year','mas_gpa','mas_dur'
     ];
-    let profiles = JSON.parse(localStorage.getItem('tt_profiles_v6') || '[]');
+
+    let profiles = [];
+    try {
+        profiles = JSON.parse(localStorage.getItem('tt_profiles_v7') || '[]');
+    } catch (e) {
+        profiles = [];
+    }
     let currentIndex = 0;
 
-    function copyPresentToPermanent() {
-        if (document.getElementById('sameAddress').checked) {
-            ['care','vill','dist','upz','po','pc'].forEach(k => {
-document.getElementById('perm_' + k).value = document.getElementById('present_' + k).value;
-});
+    function setStatus(msg, color) {
+        const el = document.getElementById('status');
+        el.textContent = msg;
+        el.style.color = color || '#006a4e';
+    }
+
+    // Native browser PDF text & stream decompressor (Zero external dependencies)
+    async function extractRawTextFromPDF(arrayBuffer) {
+        const bytes = new Uint8Array(arrayBuffer);
+        const decoder = new TextDecoder('latin1');
+        const rawStr = decoder.decode(bytes);
+        let extractedChunks = [];
+
+        // Decompress FlateDecode streams using native browser DecompressionStream
+        if (typeof DecompressionStream !== 'undefined') {
+let pos = 0;
+while (true) {
+const streamIdx = rawStr.indexOf('stream', pos);
+if (streamIdx === -1) break;
+let dataStart = streamIdx + 6;
+if (rawStr.charCodeAt(dataStart) === 13) dataStart++;
+if (rawStr.charCodeAt(dataStart) === 10) dataStart++;
+const endIdx = rawStr.indexOf('endstream', dataStart);
+if (endIdx === -1) break;
+const slice = bytes.slice(dataStart, endIdx);
+try {
+const ds = new DecompressionStream('deflate');
+const writer = ds.writable.getWriter();
+writer.write(slice);
+writer.close();
+const outBuf = await new Response(ds.readable).arrayBuffer();
+const textStream = new TextDecoder('latin1').decode(outBuf);
+extractedChunks.push(parsePDFOperators(textStream));
+} catch (e) {
+// Fallback for raw deflate without zlib header
+try {
+const dsRaw = new DecompressionStream('deflate-raw');
+const writerRaw = dsRaw.writable.getWriter();
+writerRaw.write(slice);
+writerRaw.close();
+const outBufRaw = await new Response(dsRaw.readable).arrayBuffer();
+const textStreamRaw = new TextDecoder('latin1').decode(outBufRaw);
+extractedChunks.push(parsePDFOperators(textStreamRaw));
+} catch (e2) {}
+}
+pos = endIdx + 9;
+}
+}
+const combined = extractedChunks.join(' ').trim();
+if (combined.length > 40) return combined;
+return parsePDFOperators(rawStr);
+}
+function parsePDFOperators(streamText) {
+let out = '';
+let inParen = false;
+let escape = false;
+let current = '';
+for (let i = 0; i < streamText.length; i++) {
+const ch = streamText.charAt(i);
+if (!inParen) {
+if (ch === '(') {
+inParen = true;
+current = '';
+}
+} else {
+if (escape) {
+current += ch;
+escape = false;
+} else if (ch === String.fromCharCode(92)) {
+escape = true;
+} else if (ch === ')') {
+inParen = false;
+out += current + ' ';
+} else {
+current += ch;
+}
+}
+}
+return out;
+}
+function between(text, startLabels, endLabels) {
+const lower = text.toLowerCase();
+let startPos = -1;
+for (let i = 0; i < startLabels.length; i++) {
+const idx = lower.indexOf(startLabels.at(i).toLowerCase());
+if (idx !== -1) {
+startPos = idx + startLabels.at(i).length;
+break;
+}
+}
+if (startPos === -1) return '';
+let endPos = text.length;
+for (let j = 0; j < endLabels.length; j++) {
+const eIdx = lower.indexOf(endLabels.at(j).toLowerCase(), startPos);
+if (eIdx !== -1 && eIdx < endPos) {
+endPos = eIdx;
+}
+}
+let val = text.slice(startPos, endPos).replace(/^[\s:]+/, '').trim();
+return val;
+}
+function findAllBetween(text, startLabel, endLabels) {
+const results = [];
+const lower = text.toLowerCase();
+const sLower = startLabel.toLowerCase();
+let searchFrom = 0;
+while (true) {
+const idx = lower.indexOf(sLower, searchFrom);
+if (idx === -1) break;
+const valStart = idx + sLower.length;
+let endPos = text.length;
+for (let j = 0; j < endLabels.length; j++) {
+const eIdx = lower.indexOf(endLabels.at(j).toLowerCase(), valStart);
+if (eIdx !== -1 && eIdx < endPos) {
+endPos = eIdx;
+}
+}
+const val = text.slice(valStart, endPos).replace(/^[\s:]+/, '').trim();
+results.push(val);
+searchFrom = endPos;
+}
+return results;
+}
+function populateFromExtractedText(raw) {
+const clean = raw.split(/\s+/).join(' ');
+document.getElementById('name').value = between(clean, ["Applicant's Name"], ["Father's Name", "Mother's Name"]);
+document.getElementById('father').value = between(clean, ["Father's Name"], ["Mother's Name", "Date of Birth"]);
+document.getElementById('mother').value = between(clean, ["Mother's Name"], ["Date of Birth", "Nationality", "Gender"]);
+document.getElementById('dob').value = between(clean, ["Date of Birth"], ["Nationality", "Gender", "Religion"]);
+const gender = between(clean, ["Gender"], ["Religion", "Marital Status"]);
+if (gender.toLowerCase().includes('female')) document.getElementById('gender').value = 'Female';
+else if (gender.toLowerCase().includes('male')) document.getElementById('gender').value = 'Male';
+const religion = between(clean, ["Religion"], ["Marital Status", "National ID"]);
+if (religion) {
+const relSel = document.getElementById('religion');
+for (let opt of relSel.options) {
+if (religion.toLowerCase().includes(opt.value.toLowerCase())) relSel.value = opt.value;
+}
+}
+const marital = between(clean, ["Marital Status"], ["Spouse", "National ID", "Quota"]);
+if (marital.toLowerCase().includes('married')) document.getElementById('marital').value = 'Married';
+else if (marital.toLowerCase().includes('single')) document.getElementById('marital').value = 'Single';
+const spouse = between(clean, ["Spouse Name"], ["National ID", "Birth Registration", "Quota"]);
+if (spouse && !spouse.toLowerCase().startsWith('n/a')) document.getElementById('spouse').value = spouse;
+const nidRaw = between(clean, ["National ID"], ["Birth Registration", "Passport", "Mobile", "Quota"]);
+const nidDigits = nidRaw.replace(/\D/g, '');
+if (nidDigits) document.getElementById('nid').value = nidDigits;
+const mobileRaw = between(clean, ["Mobile Number"], ["Confirm Mobile", "Email", "Quota"]);
+const mobileDigits = mobileRaw.replace(/\D/g, '');
+if (mobileDigits) document.getElementById('mobile').value = mobileDigits;
+const emailRaw = between(clean, ["Email"], ["Quota", "Present Address", "Mailing"]);
+if (emailRaw.includes('@')) document.getElementById('email').value = emailRaw.split(' ').at(0);
+// Addresses (Present = index 0, Permanent = index 1)
+const cares = findAllBetween(clean, "Care Of", ["Vill", "Village"]);
+if (cares.length > 0) document.getElementById('present_care').value = cares.at(0);
+if (cares.length > 1) document.getElementById('perm_care').value = cares.at(1);
+const vills = findAllBetween(clean, "Flat", ["District"]);
+if (vills.length > 0) document.getElementById('present_vill').value = vills.at(0);
+if (vills.length > 1) document.getElementById('perm_vill').value = vills.at(1);
+const dists = findAllBetween(clean, "District", ["Upazila"]);
+if (dists.length > 0) document.getElementById('present_dist').value = dists.at(0);
+if (dists.length > 1) document.getElementById('perm_dist').value = dists.at(1);
+const upzs = findAllBetween(clean, "Upazila/P.S.", ["Post Office"]);
+if (upzs.length > 0) document.getElementById('present_upz').value = upzs.at(0);
+if (upzs.length > 1) document.getElementById('perm_upz').value = upzs.at(1);
+const pos = findAllBetween(clean, "Post Office", ["Post Code"]);
+if (pos.length > 0) document.getElementById('present_po').value = pos.at(0);
+if (pos.length > 1) document.getElementById('perm_po').value = pos.at(1);
+const pcs = findAllBetween(clean, "Post Code", ["Permanent Address", "Academic", "Examination", "SSC"]);
+if (pcs.length > 0) document.getElementById('present_pc').value = pcs.at(0).replace(/\D/g, '').slice(0, 4);
+if (pcs.length > 1) document.getElementById('perm_pc').value = pcs.at(1).replace(/\D/g, '').slice(0, 4);
+// SSC Row
+const sscBlock = between(clean, ["S.S.C"], ["H.S.C", "Diploma"]);
+if (sscBlock) {
+const parts = sscBlock.split(' ');
+if (parts.length > 0) document.getElementById('ssc_board').value = parts.at(0);
+if (parts.length > 1) document.getElementById('ssc_roll').value = parts.at(1);
+const gpaIdx = sscBlock.indexOf('GPA');
+if (gpaIdx !== -1) {
+const afterGpa = sscBlock.slice(gpaIdx + 3).trim().split(' ');
+document.getElementById('ssc_gpa').value = afterGpa.at(0);
+}
+const yearMatch = sscBlock.match(/\b(19|20)\d{2}\b/);
+if (yearMatch) document.getElementById('ssc_year').value = yearMatch.at(0);
+const groupText = between(sscBlock, ["Out of 5)", "Out of 5"], ["20", "19"]);
+if (groupText) document.getElementById('ssc_group').value = groupText;
+}
+// HSC Row
+const hscBlock = between(clean, ["H.S.C"], ["B.Sc", "B.A", "B.B.A", "B.Com", "Graduation", "Honours"]);
+if (hscBlock) {
+const parts = hscBlock.split(' ');
+if (parts.length > 0) document.getElementById('hsc_board').value = parts.at(0);
+if (parts.length > 1) document.getElementById('hsc_roll').value = parts.at(1);
+const gpaIdx = hscBlock.indexOf('GPA');
+if (gpaIdx !== -1) {
+const afterGpa = hscBlock.slice(gpaIdx + 3).trim().split(' ');
+document.getElementById('hsc_gpa').value = afterGpa.at(0);
+}
+const yearMatch = hscBlock.match(/\b(19|20)\d{2}\b/);
+if (yearMatch) document.getElementById('hsc_year').value = yearMatch.at(0);
+const groupText = between(hscBlock, ["Out of 5)", "Out of 5"], ["20", "19"]);
+if (groupText) document.getElementById('hsc_group').value = groupText;
+}
+// Graduation Row
+const graStart = clean.includes('B.Sc Engineering') ? 'B.Sc Engineering' : (clean.includes('B.Sc') ? 'B.Sc' : (clean.includes('B.B.A') ? 'B.B.A' : 'B.A'));
+const graBlock = between(clean, [graStart], ["M.Sc", "M.A", "M.B.A", "M.Com", "Masters", "Experience", "Declaration"]);
+if (graBlock) {
+document.getElementById('gra_exam').value = graStart;
+const uni = between(graBlock, [""], ["N/A", "CGPA"]);
+if (uni) document.getElementById('gra_uni').value = uni;
+const cgpaIdx = graBlock.indexOf('CGPA');
+if (cgpaIdx !== -1) {
+document.getElementById('gra_gpa').value = graBlock.slice(cgpaIdx + 4).trim().split(' ').at(0);
+}
+const sub = between(graBlock, ["Out of 4)", "Out of 4"], ["20", "19"]);
+if (sub) document.getElementById('gra_sub').value = sub;
+const yearMatch = graBlock.match(/\b(19|20)\d{2}\b/);
+if (yearMatch) document.getElementById('gra_year').value = yearMatch.at(0);
+}
+// Masters Row
+const masStart = clean.includes('M.Sc Engineering') ? 'M.Sc Engineering' : (clean.includes('M.Sc') ? 'M.Sc' : (clean.includes('M.B.A') ? 'M.B.A' : 'M.A'));
+const masBlock = between(clean, [masStart], ["Experience", "Professional", "Declaration", "I declare"]);
+if (masBlock) {
+document.getElementById('mas_exam').value = masStart;
+const uni = between(masBlock, [""], ["N/A", "CGPA"]);
+if (uni) document.getElementById('mas_uni').value = uni;
+const cgpaIdx = masBlock.indexOf('CGPA');
+if (cgpaIdx !== -1) {
+document.getElementById('mas_gpa').value = masBlock.slice(cgpaIdx + 4).trim().split(' ').at(0);
+}
+const sub = between(masBlock, ["Out of 4)", "Out of 4"], ["20", "19"]);
+if (sub) document.getElementById('mas_sub').value = sub;
+const yearMatch = masBlock.match(/\b(19|20)\d{2}\b/);
+if (yearMatch) document.getElementById('mas_year').value = yearMatch.at(0);
+}
+}
+async function handlePDF() {
+const input = document.getElementById('pdfUpload');
+if (!input.files || input.files.length === 0) {
+setStatus('⚠️ Please select a PDF file first.', '#d97706');
+return;
+}
+setStatus('⏳ Reading PDF natively...', '#d97706');
+try {
+const buf = await input.files.item(0).arrayBuffer();
+const text = await extractRawTextFromPDF(buf);
+if (!text || text.length < 20) {
+setStatus('⚠️ Could not read text from this PDF (it may be a scanned image).', '#e53e3e');
+return;
+}
+populateFromExtractedText(text);
+setStatus('✅ Extraction complete! Verify the fields below and click Save Profile.', '#006a4e');
+} catch (err) {
+setStatus('❌ Error: ' + err.message, '#e53e3e');
 }
 }
 function renderProfiles() {
 const list = document.getElementById('profileList');
 list.innerHTML = '';
-profiles.forEach((p, i) => {
+profiles.forEach(function(p, i) {
 const chip = document.createElement('div');
 chip.className = 'profile-chip' + (i === currentIndex ? ' active' : '');
-chip.innerText = p.name || Applicant ${i + 1};
-chip.onclick = () => { currentIndex = i; loadProfile(i); };
+chip.textContent = p.name || ('Applicant ' + (i + 1));
+chip.addEventListener('click', function() {
+currentIndex = i;
+loadProfile(i);
+});
 list.appendChild(chip);
 });
 updateBookmarklet();
 }
 function loadProfile(index) {
-const p = profiles[index] || {};
-fields.forEach(f => {
+const p = profiles.at(index) || {};
+fields.forEach(function(f) {
 const el = document.getElementById(f);
-if (el) el.value = p[f] || (el.tagName === 'SELECT' ? el.options[0].value : '');
+if (el) {
+el.value = p[f] || (el.tagName === 'SELECT' ? el.options.item(0).value : '');
+}
 });
 renderProfiles();
 }
 function saveCurrentProfile() {
 const data = {};
-fields.forEach(f => data[f] = document.getElementById(f).value.trim());
-if (!data.name) return alert('অনুগ্রহ করে অন্তত আবেদনকারীর নাম লিখুন!');
+fields.forEach(function(f) {
+data[f] = document.getElementById(f).value.trim();
+});
+if (!data.name) {
+alert('Please enter at least Applicant Name.');
+return;
+}
 if (profiles.length === 0) profiles.push(data);
 else profiles[currentIndex] = data;
-localStorage.setItem('tt_profiles_v6', JSON.stringify(profiles));
+localStorage.setItem('tt_profiles_v7', JSON.stringify(profiles));
 renderProfiles();
-alert('প্রোফাইল সেভ হয়েছে! এখন নিচের Bookmarklet কোডটি কপি করে আপডেট করে নিন।');
-}
-function createNewProfile() {
-profiles.push({});
-currentIndex = profiles.length - 1;
-loadProfile(currentIndex);
-}
-function deleteCurrentProfile() {
-if (profiles.length === 0) return;
-profiles.splice(currentIndex, 1);
-currentIndex = 0;
-localStorage.setItem('tt_profiles_v6', JSON.stringify(profiles));
-loadProfile(0);
-}
-function exportBackup() {
-const blob = new Blob([JSON.stringify(profiles, null, 2)], {type: 'application/json'});
-const a = document.createElement('a');
-a.href = URL.createObjectURL(blob);
-a.download = 'teletalk_pro_backup.json';
-a.click();
-}
-function importBackup(e) {
-const file = e.target.files[0];
-if (!file) return;
-const reader = new FileReader();
-reader.onload = () => {
-profiles = JSON.parse(reader.result);
-localStorage.setItem('tt_profiles_v6', JSON.stringify(profiles));
-currentIndex = 0;
-loadProfile(0);
-};
-reader.readAsText(file);
-}
-document.getElementById('pdfUpload').addEventListener('change', processSelectedPDF);
-async function processSelectedPDF() {
-const fileInput = document.getElementById('pdfUpload');
-const statusEl = document.getElementById('status');
-const file = fileInput.files[0];
-if (!file) {
-alert('প্রথমে Choose File থেকে আপনার PDF ফাইলটি সিলেক্ট করুন!');
-return;
-}
-if (typeof pdfjsLib === 'undefined') {
-statusEl.style.color = '#e53e3e';
-statusEl.innerText = '⏳ PDF লাইব্রেরি লোড হচ্ছে, ২ সেকেন্ড পর আবার Extract Data বাটনে চাপুন...';
-return;
-}
-statusEl.style.color = '#d97706';
-statusEl.innerText = '⏳ PDF থেকে তথ্য পড়া হচ্ছে...';
-try {
-const arrayBuffer = await file.arrayBuffer();
-const pdf = await pdfjsLib.getDocument({data: arrayBuffer}).promise;
-let fullText = '';
-for (let i = 1; i <= pdf.numPages; i++) {
-const page = await pdf.getPage(i);
-const content = await page.getTextContent();
-fullText += content.items.map(item => item.str).join(' ') + ' ';
-}
-extractTeletalkData(fullText);
-statusEl.style.color = '#006a4e';
-statusEl.innerText = '✅ সফলভাবে সব তথ্য এক্সট্রাক্ট হয়েছে! নিচে যাচাই করে "প্রোফাইল সেভ করুন" বাটনে চাপুন।';
-} catch (err) {
-statusEl.style.color = '#e53e3e';
-statusEl.innerText = '❌ এরর: ' + err.message;
-}
-}
-function extractTeletalkData(text) {
-const clean = text.replace(/\s+/g, ' ');
-const getVal = (regex) => { const m = clean.match(regex); return m && m[1] ? m[1].trim() : ''; };
-document.getElementById('name').value = getVal(/Applicant's Name\s*:\s*([A-Z.\s]+?)(?=আবেদনকারীর|Father's Name)/i);
-document.getElementById('father').value = getVal(/Father's Name\s*:\s*([A-Z.\s]+?)(?=পিতার|Mother's Name)/i);
-document.getElementById('mother').value = getVal(/Mother's Name\s*:\s*([A-Z.\s]+?)(?=মাতার|Date of Birth)/i);
-document.getElementById('dob').value = getVal(/Date of Birth\s*:\s*([0-9]{2}-[A-Za-z]{3}-[0-9]{4}|[0-9]{4}-[0-9]{2}-[0-9]{2})/i);
-const gender = getVal(/Gender\s*:\s*(Male|Female)/i);
-if (gender) document.getElementById('gender').value = gender;
-const religion = getVal(/Religion\s*:\s*(Islam|Hinduism|Christianity|Buddhism)/i);
-if (religion) document.getElementById('religion').value = religion;
-const marital = getVal(/Marital Status\s*:\s*(Single|Married)/i);
-if (marital) document.getElementById('marital').value = marital;
-document.getElementById('spouse').value = getVal(/Spouse Name:\s*([A-Z.\s]+?)(?=))/i);
-document.getElementById('nid').value = getVal(/National ID\s*:\s*(\d+)/i);
-const breg = getVal(/Birth Registration\s*:\s*(\d+)/i);
-if (breg) document.getElementById('breg').value = breg;
-document.getElementById('mobile').value = getVal(/Mobile Number\s*:\s*(01\d{9})/i);
-document.getElementById('email').value = getVal(/Email\s*:\s*([^\s]+@[^\s]+)/i);
-const careMatches = [...clean.matchAll(/Care Of\s*:\s*([A-Z.\s]+?)(?=Vill/|Village)/gi)];
-if (careMatches[0]) document.getElementById('present_care').value = careMatches[0][1].trim();
-if (careMatches[1]) document.getElementById('perm_care').value = careMatches[1][1].trim();
-const villMatches = [...clean.matchAll(/Vill/\sRoad/\sHouse/\sFlat\s:\s*(.+?)(?=District)/gi)];
-if (villMatches[0]) document.getElementById('present_vill').value = villMatches[0][1].trim();
-if (villMatches[1]) document.getElementById('perm_vill').value = villMatches[1][1].trim();
-const distMatches = [...clean.matchAll(/District\s*:\s*([A-Za-z\s]+?)(?=Upazila)/gi)];
-if (distMatches[0]) document.getElementById('present_dist').value = distMatches[0][1].trim();
-if (distMatches[1]) document.getElementById('perm_dist').value = distMatches[1][1].trim();
-const upzMatches = [...clean.matchAll(/Upazila/P.S.\s*:\s*([A-Za-z\s]+?)(?=Post Office)/gi)];
-if (upzMatches[0]) document.getElementById('present_upz').value = upzMatches[0][1].trim();
-if (upzMatches[1]) document.getElementById('perm_upz').value = upzMatches[1][1].trim();
-const poMatches = [...clean.matchAll(/Post Office\s*:\s*([A-Za-z0-9\s]+?)(?=Post Code)/gi)];
-if (poMatches[0]) document.getElementById('present_po').value = poMatches[0][1].trim();
-if (poMatches[1]) document.getElementById('perm_po').value = poMatches[1][1].trim();
-const pcMatches = [...clean.matchAll(/Post Code\s*:\s*(\d{4})/gi)];
-if (pcMatches[0]) document.getElementById('present_pc').value = pcMatches[0][1].trim();
-if (pcMatches[1]) document.getElementById('perm_pc').value = pcMatches[1][1].trim();
-const sscMatch = clean.match(/S.S.C\s+([A-Za-z]+)\s+(\d+)\s+GPA\s*(\d.\d{2})\s*\(Outof5\)\s+([A-Za-z\s]+?)\s+(\d{4})/i);
-if (sscMatch) {
-document.getElementById('ssc_board').value = sscMatch[1].trim();
-document.getElementById('ssc_roll').value = sscMatch[2].trim();
-document.getElementById('ssc_gpa').value = sscMatch[3].trim();
-document.getElementById('ssc_group').value = sscMatch[4].trim();
-document.getElementById('ssc_year').value = sscMatch[5].trim();
-}
-const hscMatch = clean.match(/H.S.C\s+([A-Za-z]+)\s+(\d+)\s+GPA\s*(\d.\d{2})\s*\(Outof5\)\s+([A-Za-z\s]+?)\s+(\d{4})/i);
-if (hscMatch) {
-document.getElementById('hsc_board').value = hscMatch[1].trim();
-document.getElementById('hsc_roll').value = hscMatch[2].trim();
-document.getElementById('hsc_gpa').value = hscMatch[3].trim();
-document.getElementById('hsc_group').value = hscMatch[4].trim();
-document.getElementById('hsc_year').value = hscMatch[5].trim();
-}
-const graMatch = clean.match(/(B.Sc(?:\s+Engineering)?|B.A|B.B.A|B.Com)\s+(.+?)\s+(?:N/A|\d+)\s+CGPA\s*(\d.\d{2})\s*\(Outof4\)\s+(.+?)\s+(\d{4})\s+(\d{2})/i);
-if (graMatch) {
-document.getElementById('gra_exam').value = graMatch[1].trim();
-document.getElementById('gra_uni').value = graMatch[2].trim();
-document.getElementById('gra_gpa').value = graMatch[3].trim();
-document.getElementById('gra_sub').value = graMatch[4].trim();
-document.getElementById('gra_year').value = graMatch[5].trim();
-document.getElementById('gra_dur').value = graMatch[6].trim() + ' Years';
-}
-const masMatch = clean.match(/(M.Sc(?:\s+Engineering)?|M.A|M.B.A|M.Com)\s+(.+?)\s+(?:N/A|\d+)\s+CGPA\s*(\d.\d{2})\s*\(Outof4\)\s+(.+?)\s+(\d{4})\s+([\d.]+)/i);
-if (masMatch) {
-document.getElementById('mas_exam').value = masMatch[1].trim();
-document.getElementById('mas_uni').value = masMatch[2].trim();
-document.getElementById('mas_gpa').value = masMatch[3].trim();
-document.getElementById('mas_sub').value = masMatch[4].trim();
-document.getElementById('mas_year').value = masMatch[5].trim();
-document.getElementById('mas_dur').value = masMatch[6].trim() + ' Years';
-}
+setStatus('✅ Profile saved! Copy the updated Bookmarklet below.', '#006a4e');
 }
 function generateScript() {
-const d = profiles[currentIndex] || {};
-const code = (function(){ const d = ${JSON.stringify(d)}; const setVal = (selectors, val) => { if(!val) return; for(let s of selectors) { let el = document.querySelector(s); if(el) { if(el.tagName === 'SELECT') { for(let opt of el.options) { if(opt.text.toLowerCase().includes(val.toLowerCase()) || opt.value.toLowerCase() === val.toLowerCase()) { el.value = opt.value; break; } } } else { el.value = val; } el.dispatchEvent(new Event('change', {bubbles:true})); break; } } }; setVal(['#name', 'input[name="name"]'], d.name); setVal(['#father', 'input[name="father"]'], d.father); setVal(['#mother', 'input[name="mother"]'], d.mother); setVal(['#gender', 'select[name="gender"]'], d.gender); setVal(['#religion', 'select[name="religion"]'], d.religion); setVal(['#marital', 'select[name="marital"]'], d.marital); setVal(['#spouse_name', 'input[name="spouse_name"]'], d.spouse); setVal(['#nid_no', '#nid', 'input[name="nid_no"]'], d.nid); setVal(['#breg_no', 'input[name="breg_no"]'], d.breg); setVal(['#mobile', 'input[name="mobile"]'], d.mobile); setVal(['#confirm_mobile', 'input[name="confirm_mobile"]'], d.mobile); setVal(['#email', 'input[name="email"]'], d.email); setVal(['#quota', 'select[name="quota"]'], d.quota); setVal(['#present_care', 'input[name="present_care"]'], d.present_care); setVal(['#present_village', 'input[name="present_village"]'], d.present_vill); setVal(['#present_dist', 'select[name="present_dist"]'], d.present_dist); setTimeout(() => setVal(['#present_upz', 'select[name="present_upz"]'], d.present_upz), 600); setVal(['#present_post', 'input[name="present_post"]'], d.present_po); setVal(['#present_pcode', 'input[name="present_pcode"]'], d.present_pc); setVal(['#permanent_care', 'input[name="permanent_care"]'], d.perm_care); setVal(['#permanent_village', 'input[name="permanent_village"]'], d.perm_vill); setVal(['#permanent_dist', 'select[name="permanent_dist"]'], d.perm_dist); setTimeout(() => setVal(['#permanent_upz', 'select[name="permanent_upz"]'], d.perm_upz), 600); setVal(['#permanent_post', 'input[name="permanent_post"]'], d.perm_po); setVal(['#permanent_pcode', 'input[name="permanent_pcode"]'], d.perm_pc); setVal(['#ssc_exam', 'select[name="ssc_exam"]'], d.ssc_exam); setVal(['#ssc_board', 'select[name="ssc_board"]'], d.ssc_board); setVal(['#ssc_roll', 'input[name="ssc_roll"]'], d.ssc_roll); setVal(['#ssc_reg', 'input[name="ssc_reg"]'], d.ssc_reg); setVal(['#ssc_group', 'select[name="ssc_group"]'], d.ssc_group); setVal(['#ssc_year', 'select[name="ssc_year"]'], d.ssc_year); setVal(['#ssc_result', 'input[name="ssc_result"]'], d.ssc_gpa); setVal(['#hsc_exam', 'select[name="hsc_exam"]'], d.hsc_exam); setVal(['#hsc_board', 'select[name="hsc_board"]'], d.hsc_board); setVal(['#hsc_roll', 'input[name="hsc_roll"]'], d.hsc_roll); setVal(['#hsc_reg', 'input[name="hsc_reg"]'], d.hsc_reg); setVal(['#hsc_group', 'select[name="hsc_group"]'], d.hsc_group); setVal(['#hsc_year', 'select[name="hsc_year"]'], d.hsc_year); setVal(['#hsc_result', 'input[name="hsc_result"]'], d.hsc_gpa); setVal(['#gra_exam', 'select[name="gra_exam"]'], d.gra_exam); setVal(['#gra_subject', 'select[name="gra_subject"]'], d.gra_sub); setVal(['#gra_institute', 'select[name="gra_institute"]'], d.gra_uni); setVal(['#gra_year', 'select[name="gra_year"]'], d.gra_year); setVal(['#gra_result', 'input[name="gra_result"]'], d.gra_gpa); setVal(['#gra_duration', 'select[name="gra_duration"]'], d.gra_dur); setVal(['#mas_exam', 'select[name="mas_exam"]'], d.mas_exam); setVal(['#mas_subject', 'select[name="mas_subject"]'], d.mas_sub); setVal(['#mas_institute', 'select[name="mas_institute"]'], d.mas_uni); setVal(['#mas_year', 'select[name="mas_year"]'], d.mas_year); setVal(['#mas_result', 'input[name="mas_result"]'], d.mas_gpa); setVal(['#mas_duration', 'select[name="mas_duration"]'], d.mas_dur); alert('✅ Form Filled for: ' + (d.name || 'Applicant')); })();;
+const d = profiles.at(currentIndex) || {};
+const code = (function(){ const d = ${JSON.stringify(d)}; const setVal = (selectors, val) => { if(!val) return; for(let s of selectors) { let el = document.querySelector(s); if(el) { if(el.tagName === 'SELECT') { for(let opt of el.options) { if(opt.text.toLowerCase().includes(val.toLowerCase()) || opt.value.toLowerCase() === val.toLowerCase()) { el.value = opt.value; break; } } } else { el.value = val; } el.dispatchEvent(new Event('change', {bubbles:true})); break; } } }; setVal(['#name', 'input[name="name"]'], d.name); setVal(['#father', 'input[name="father"]'], d.father); setVal(['#mother', 'input[name="mother"]'], d.mother); setVal(['#gender', 'select[name="gender"]'], d.gender); setVal(['#religion', 'select[name="religion"]'], d.religion); setVal(['#marital', 'select[name="marital"]'], d.marital); setVal(['#spouse_name', 'input[name="spouse_name"]'], d.spouse); setVal(['#nid_no', '#nid', 'input[name="nid_no"]'], d.nid); setVal(['#breg_no', 'input[name="breg_no"]'], d.breg); setVal(['#mobile', 'input[name="mobile"]'], d.mobile); setVal(['#confirm_mobile', 'input[name="confirm_mobile"]'], d.mobile); setVal(['#email', 'input[name="email"]'], d.email); setVal(['#quota', 'select[name="quota"]'], d.quota); setVal(['#present_care', 'input[name="present_care"]'], d.present_care); setVal(['#present_village', 'input[name="present_village"]'], d.present_vill); setVal(['#present_dist', 'select[name="present_dist"]'], d.present_dist); setTimeout(() => setVal(['#present_upz', 'select[name="present_upz"]'], d.present_upz), 600); setVal(['#present_post', 'input[name="present_post"]'], d.present_po); setVal(['#present_pcode', 'input[name="present_pcode"]'], d.present_pc); setVal(['#permanent_care', 'input[name="permanent_care"]'], d.perm_care); setVal(['#permanent_village', 'input[name="permanent_village"]'], d.perm_vill); setVal(['#permanent_dist', 'select[name="permanent_dist"]'], d.perm_dist); setTimeout(() => setVal(['#permanent_upz', 'select[name="permanent_upz"]'], d.perm_upz), 600); setVal(['#permanent_post', 'input[name="permanent_post"]'], d.perm_po); setVal(['#permanent_pcode', 'input[name="permanent_pcode"]'], d.perm_pc); setVal(['#ssc_exam', 'select[name="ssc_exam"]'], d.ssc_exam); setVal(['#ssc_board', 'select[name="ssc_board"]'], d.ssc_board); setVal(['#ssc_roll', 'input[name="ssc_roll"]'], d.ssc_roll); setVal(['#ssc_reg', 'input[name="ssc_reg"]'], d.ssc_reg); setVal(['#ssc_group', 'select[name="ssc_group"]'], d.ssc_group); setVal(['#ssc_year', 'select[name="ssc_year"]'], d.ssc_year); setVal(['#ssc_result', 'input[name="ssc_result"]'], d.ssc_gpa); setVal(['#hsc_exam', 'select[name="hsc_exam"]'], d.hsc_exam); setVal(['#hsc_board', 'select[name="hsc_board"]'], d.hsc_board); setVal(['#hsc_roll', 'input[name="hsc_roll"]'], d.hsc_roll); setVal(['#hsc_reg', 'input[name="hsc_reg"]'], d.hsc_reg); setVal(['#hsc_group', 'select[name="hsc_group"]'], d.hsc_group); setVal(['#hsc_year', 'select[name="hsc_year"]'], d.hsc_year); setVal(['#hsc_result', 'input[name="hsc_result"]'], d.hsc_gpa); setVal(['#gra_exam', 'select[name="gra_exam"]'], d.gra_exam); setVal(['#gra_subject', 'select[name="gra_subject"]'], d.gra_sub); setVal(['#gra_institute', 'select[name="gra_institute"]'], d.gra_uni); setVal(['#gra_year', 'select[name="gra_year"]'], d.gra_year); setVal(['#gra_result', 'input[name="gra_result"]'], d.gra_gpa); setVal(['#gra_duration', 'select[name="gra_duration"]'], d.gra_dur); setVal(['#mas_exam', 'select[name="mas_exam"]'], d.mas_exam); setVal(['#mas_subject', 'select[name="mas_subject"]'], d.mas_sub); setVal(['#mas_institute', 'select[name="mas_institute"]'], d.mas_uni); setVal(['#mas_year', 'select[name="mas_year"]'], d.mas_year); setVal(['#mas_result', 'input[name="mas_result"]'], d.mas_gpa); setVal(['#mas_duration', 'select[name="mas_duration"]'], d.mas_dur); alert('Form Filled for: ' + (d.name || 'Applicant')); })();;
 return 'javascript:' + encodeURIComponent(code);
 }
 function updateBookmarklet() {
 document.getElementById('bookmarkletLink').href = generateScript();
 }
-function copyBookmarklet() {
-navigator.clipboard.writeText(generateScript()).then(() => {
-alert('Bookmarklet কোড কপি হয়েছে! Safari-তে একটি Bookmark তৈরি করে তার URL-এ এটি পেস্ট করুন।');
+document.getElementById('pdfUpload').addEventListener('change', handlePDF);
+document.getElementById('extractBtn').addEventListener('click', handlePDF);
+document.getElementById('saveBtn').addEventListener('click', saveCurrentProfile);
+document.getElementById('newBtn').addEventListener('click', function() {
+profiles.push({});
+currentIndex = profiles.length - 1;
+loadProfile(currentIndex);
+});
+document.getElementById('deleteBtn').addEventListener('click', function() {
+if (profiles.length === 0) return;
+profiles.splice(currentIndex, 1);
+currentIndex = 0;
+localStorage.setItem('tt_profiles_v7', JSON.stringify(profiles));
+loadProfile(0);
+});
+document.getElementById('sameAddress').addEventListener('change', function() {
+if (this.checked) {
+['care','vill','dist','upz','po','pc'].forEach(function(k) {
+document.getElementById('perm_' + k).value = document.getElementById('present_' + k).value;
 });
 }
+});
+document.getElementById('exportBtn').addEventListener('click', function() {
+const blob = new Blob([JSON.stringify(profiles, null, 2)], {type: 'application/json'});
+const a = document.createElement('a');
+a.href = URL.createObjectURL(blob);
+a.download = 'teletalk_pro_backup.json';
+a.click();
+});
+document.getElementById('importBtn').addEventListener('click', function() {
+document.getElementById('importJson').click();
+});
+document.getElementById('importJson').addEventListener('change', function(e) {
+const file = e.target.files.item(0);
+if (!file) return;
+const reader = new FileReader();
+reader.onload = function() {
+profiles = JSON.parse(reader.result);
+localStorage.setItem('tt_profiles_v7', JSON.stringify(profiles));
+currentIndex = 0;
+loadProfile(0);
+};
+reader.readAsText(file);
+});
+document.getElementById('copyBtn').addEventListener('click', function() {
+navigator.clipboard.writeText(generateScript()).then(function() {
+alert('Bookmarklet code copied! Paste it into a Safari Bookmark URL.');
+});
+});
 if (profiles.length > 0) loadProfile(0);
 else renderProfiles();
+});
