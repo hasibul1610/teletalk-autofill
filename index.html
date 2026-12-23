@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Teletalk Pro Auto-Filler v3</title>
+    <title>Teletalk Pro Auto-Filler v4</title>
     <script src="https://cloudflare.com"></script>
     <style>
         body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; max-width: 920px; margin: 15px auto; padding: 12px; background: #f0f4f3; color: #222; }
@@ -30,25 +30,25 @@
 <body>
 
 <div class="card">
-    <h2>🇧🇩 Teletalk Pro Auto-Filler (v3)</h2>
+    <h2>🇧🇩 Teletalk Pro Auto-Filler (v4)</h2>
     <label>১. আগের Teletalk Application Copy (PDF) আপলোড করুন:</label>
     <input type="file" id="pdfUpload" accept="application/pdf">
-    <div id="status" style="font-size: 13px; color: #006a4e; font-weight: bold; margin-top: 6px;"></div>
+    <div id="status" style="font-size: 14px; color: #d97706; font-weight: bold; margin-top: 8px;"></div>
 
     <div class="helper-box">
-        <label>অথবা PDF থেকে সব লেখা কপি করে এখানে পেস্ট করুন (যদি PDF আপলোডে কাজ না করে):</label>
+        <label>অথবা PDF থেকে সব লেখা কপি করে এখানে পেস্ট করুন:</label>
         <textarea id="rawText" rows="3" placeholder="আগের আবেদনপত্রের কপি করা লেখা এখানে পেস্ট করে নিচের বাটনে চাপুন..."></textarea>
-        <button class="secondary" onclick="parseFromTextarea()">টেক্সট থেকে তথ্য বের করুন</button>
+        <button class="secondary" type="button" onclick="parseFromTextarea()">টেক্সট থেকে তথ্য বের করুন</button>
     </div>
 </div>
 
 <div class="card">
     <h3>২. সেভ করা প্রোফাইলসমূহ</h3>
     <div class="profile-list" id="profileList"></div>
-    <button class="secondary" onclick="createNewProfile()">+ নতুন প্রোফাইল</button>
-    <button class="secondary" onclick="exportBackup()">ব্যাকআপ ডাউনলোড (JSON)</button>
+    <button class="secondary" type="button" onclick="createNewProfile()">+ নতুন প্রোফাইল</button>
+    <button class="secondary" type="button" onclick="exportBackup()">ব্যাকআপ ডাউনলোড (JSON)</button>
     <input type="file" id="importJson" accept=".json" style="display:none" onchange="importBackup(event)">
-    <button class="secondary" onclick="document.getElementById('importJson').click()">ব্যাকআপ আপলোড</button>
+    <button class="secondary" type="button" onclick="document.getElementById('importJson').click()">ব্যাকআপ আপলোড</button>
 </div>
 
 <div class="card">
@@ -136,19 +136,22 @@
         <div><label>Course Duration</label><input id="mas_dur" value="01 Year"></div>
     </div>
 
-    <button onclick="saveCurrentProfile()">প্রোফাইল সেভ করুন</button>
-    <button class="danger" onclick="deleteCurrentProfile()">প্রোফাইল মুছুন</button>
+    <button type="button" onclick="saveCurrentProfile()">প্রোফাইল সেভ করুন</button>
+    <button class="danger" type="button" onclick="deleteCurrentProfile()">প্রোফাইল মুছুন</button>
 </div>
 
 <div class="card bookmarklet-box">
     <h3>৪. অটো-ফিল ম্যাজিক বাটন</h3>
     <p style="font-size: 13px;">প্রোফাইল সেভ করার পর নিচের বাটনে ট্যাপ করে কোডটি কপি করুন এবং Safari-র Bookmark URL-এ পেস্ট করুন।</p>
     <a id="bookmarkletLink" class="bookmarklet-btn" href="#">⚡ Fill Teletalk Form</a><br>
-    <button class="secondary" onclick="copyBookmarklet()">Bookmarklet কোড কপি করুন</button>
+    <button class="secondary" type="button" onclick="copyBookmarklet()">Bookmarklet কোড কপি করুন</button>
 </div>
 
 <script>
-    pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cloudflare.com';
+    if (typeof pdfjsLib !== 'undefined') {
+        pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cloudflare.com';
+    }
+
     const fields = [
         'name','father','mother','dob','gender','religion','marital','nid','breg','mobile','email','quota',
         'present_care','present_vill','present_dist','present_upz','present_po','present_pc',
@@ -158,12 +161,12 @@
         'gra_exam','gra_sub','gra_uni','gra_year','gra_gpa','gra_dur',
         'mas_exam','mas_sub','mas_uni','mas_year','mas_gpa','mas_dur'
     ];
-    let profiles = JSON.parse(localStorage.getItem('tt_profiles_v3') || '[]');
+    let profiles = JSON.parse(localStorage.getItem('tt_profiles_v4') || '[]');
     let currentIndex = 0;
 
     function copyPresentToPermanent() {
-        if (document.getElementById('sameAddress').checked) {
-            ['care','vill','dist','upz','po','pc'].forEach(k => {
+if (document.getElementById('sameAddress').checked) {
+['care','vill','dist','upz','po','pc'].forEach(k => {
 document.getElementById('perm_' + k).value = document.getElementById('present_' + k).value;
 });
 }
@@ -194,7 +197,7 @@ fields.forEach(f => data[f] = document.getElementById(f).value.trim());
 if (!data.name) return alert('অনুগ্রহ করে অন্তত আবেদনকারীর নাম লিখুন!');
 if (profiles.length === 0) profiles.push(data);
 else profiles[currentIndex] = data;
-localStorage.setItem('tt_profiles_v3', JSON.stringify(profiles));
+localStorage.setItem('tt_profiles_v4', JSON.stringify(profiles));
 renderProfiles();
 alert('প্রোফাইল সেভ হয়েছে! এখন নিচের Bookmarklet কোডটি কপি করে আপডেট করে নিন।');
 }
@@ -207,7 +210,7 @@ function deleteCurrentProfile() {
 if (profiles.length === 0) return;
 profiles.splice(currentIndex, 1);
 currentIndex = 0;
-localStorage.setItem('tt_profiles_v3', JSON.stringify(profiles));
+localStorage.setItem('tt_profiles_v4', JSON.stringify(profiles));
 loadProfile(0);
 }
 function exportBackup() {
@@ -223,7 +226,7 @@ if (!file) return;
 const reader = new FileReader();
 reader.onload = () => {
 profiles = JSON.parse(reader.result);
-localStorage.setItem('tt_profiles_v3', JSON.stringify(profiles));
+localStorage.setItem('tt_profiles_v4', JSON.stringify(profiles));
 currentIndex = 0;
 loadProfile(0);
 };
@@ -231,9 +234,13 @@ reader.readAsText(file);
 }
 document.getElementById('pdfUpload').addEventListener('change', async (e) => {
 const file = e.target.files[0];
-if (!file) return;
 const statusEl = document.getElementById('status');
-statusEl.innerText = 'PDF থেকে তথ্য পড়া হচ্ছে...';
+if (!file) return;
+statusEl.innerText = '⏳ PDF ফাইল পড়া হচ্ছে, একটু অপেক্ষা করুন...';
+if (typeof pdfjsLib === 'undefined') {
+statusEl.innerText = '❌ ইন্টারনেট বা CDN সমস্যার কারণে PDF রিডার লোড হয়নি। নিচের বক্সে লেখা পেস্ট করুন।';
+return;
+}
 try {
 const arrayBuffer = await file.arrayBuffer();
 const pdf = await pdfjsLib.getDocument({data: arrayBuffer}).promise;
@@ -244,13 +251,15 @@ const content = await page.getTextContent();
 fullText += content.items.map(item => item.str).join(' ') + '\n';
 }
 document.getElementById('rawText').value = fullText;
-if (fullText.trim().length < 30) {
-statusEl.innerText = '⚠️ এই PDF ফাইলটি স্ক্যান করা ছবি (Image)। দয়া করে PDF থেকে লেখা কপি করে নিচের বক্সে পেস্ট করুন।';
+if (fullText.trim().length < 25) {
+statusEl.innerText = '⚠️ এটি একটি স্ক্যান করা ছবি (Image PDF)। তাই সরাসরি লেখা পড়া যাচ্ছে না।';
 return;
 }
 extractTeletalkData(fullText);
-statusEl.innerText = '✅ তথ্য এক্সট্রাক্ট সম্পন্ন! নিচে সব ঘর যাচাই করে সেভ করুন।';
+statusEl.style.color = '#006a4e';
+statusEl.innerText = '✅ PDF থেকে তথ্য এক্সট্রাক্ট সম্পন্ন হয়েছে! নিচে মিলিয়ে নিয়ে সেভ করুন।';
 } catch (err) {
+statusEl.style.color = '#e53e3e';
 statusEl.innerText = '❌ এরর: ' + err.message;
 }
 });
@@ -258,11 +267,12 @@ function parseFromTextarea() {
 const text = document.getElementById('rawText').value;
 if (!text.trim()) return alert('প্রথমে টেক্সট পেস্ট করুন!');
 extractTeletalkData(text);
+document.getElementById('status').style.color = '#006a4e';
 document.getElementById('status').innerText = '✅ টেক্সট থেকে তথ্য এক্সট্রাক্ট সম্পন্ন!';
 }
 function extractTeletalkData(text) {
 const clean = text.replace(/\s+/g, ' ');
-const getVal = (regex) => { const m = clean.match(regex); return m ? m[1].trim() : ''; };
+const getVal = (regex) => { const m = clean.match(regex); return m && m[1] ? m[1].trim() : ''; };
 document.getElementById('name').value = getVal(/Applicant'?s Name\s*:?\s*([A-Z.\s]+?)(?=Father'?s Name|Mother'?s Name)/i);
 document.getElementById('father').value = getVal(/Father'?s Name\s*:?\s*([A-Z.\s]+?)(?=Mother'?s Name|Date of Birth)/i);
 document.getElementById('mother').value = getVal(/Mother'?s Name\s*:?\s*([A-Z.\s]+?)(?=Date of Birth|Nationality|Gender)/i);
@@ -271,7 +281,7 @@ document.getElementById('breg').value = getVal(/Birth Registration\s*:?\s*(\d{17
 document.getElementById('mobile').value = getVal(/Mobile Number\s*:?\s*(01\d{9})/i);
 document.getElementById('email').value = getVal(/Email\s*:?\s*([^\s]+@[^\s]+)/i);
 const dobMatch = clean.match(/Date of Birth\s*:?\s*(\d{4}-\d{2}-\d{2}|\d{2}-\d{2}-\d{4})/i);
-if (dobMatch) document.getElementById('dob').value = dobMatch[1];
+if (dobMatch && dobMatch[1]) document.getElementById('dob').value = dobMatch[1];
 const sscMatch = clean.match(/S.?S.?C\s+([A-Za-z]+)\s+(\d{5,8})\s+([A-Za-z\s]+?)\s+(?:GPA\s*)?(\d.\d{2})\s+(\d{4})/i);
 if (sscMatch) {
 document.getElementById('ssc_board').value = sscMatch[1];
@@ -304,5 +314,4 @@ alert('Bookmarklet কোড কপি হয়েছে! Safari-তে একট�
 }
 if (profiles.length > 0) loadProfile(0);
 else renderProfiles();
-
 
