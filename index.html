@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Teletalk Auto-Filler v7</title>
+    <title>Teletalk Auto-Filler v8</title>
     <style>
         body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; max-width: 920px; margin: 15px auto; padding: 12px; background: #f0f4f3; color: #222; }
         .card { background: #fff; padding: 18px; border-radius: 10px; box-shadow: 0 2px 8px rgba(0,0,0,0.07); margin-bottom: 18px; }
@@ -28,12 +28,12 @@
 <body>
 
 <div class="card">
-    <h2>🇧🇩 Teletalk Pro Auto-Filler (v7 - Zero Dependency)</h2>
-    <p style="font-size: 13px; color: #555;">Select your previous Teletalk Application Copy (PDF). It extracts data directly in your browser without any external library.</p>
+    <h2>🇧🇩 Teletalk Pro Auto-Filler (v8)</h2>
+    <p style="font-size: 13px; color: #555;">Select your previous Teletalk Application Copy (PDF). It extracts data natively in Chrome and Safari.</p>
     <input type="file" id="pdfUpload" accept=".pdf,application/pdf">
     <br>
     <button type="button" id="extractBtn">⚡ Extract Data from PDF</button>
-    <div id="status" style="font-size: 14px; color: #006a4e; font-weight: bold; margin-top: 10px;">Ready.</div>
+    <div id="status" style="font-size: 14px; color: #006a4e; font-weight: bold; margin-top: 10px;">Loading...</div>
 </div>
 
 <div class="card">
@@ -137,7 +137,7 @@
 
 <div class="card bookmarklet-box">
     <h3>Auto-Fill Bookmarklet</h3>
-    <p style="font-size: 13px;">Save your profile first, then copy the bookmarklet code and paste it into a Safari Bookmark URL.</p>
+    <p style="font-size: 13px;">Save your profile first, then drag the orange button to your bookmarks bar or copy the code.</p>
     <a id="bookmarkletLink" class="bookmarklet-btn" href="#">⚡ Fill Teletalk Form</a><br>
     <button class="secondary" type="button" id="copyBtn">Copy Bookmarklet Code</button>
 </div>
@@ -156,7 +156,7 @@ document.addEventListener('DOMContentLoaded', function() {
 
     let profiles = [];
     try {
-        profiles = JSON.parse(localStorage.getItem('tt_profiles_v7') || '[]');
+        profiles = JSON.parse(localStorage.getItem('tt_profiles_v8') || '[]');
     } catch (e) {
         profiles = [];
     }
@@ -168,20 +168,18 @@ document.addEventListener('DOMContentLoaded', function() {
         el.style.color = color || '#006a4e';
     }
 
-    // Native browser PDF text & stream decompressor (Zero external dependencies)
     async function extractRawTextFromPDF(arrayBuffer) {
         const bytes = new Uint8Array(arrayBuffer);
         const decoder = new TextDecoder('latin1');
         const rawStr = decoder.decode(bytes);
-        let extractedChunks = [];
+        const extractedChunks = new Array();
 
-        // Decompress FlateDecode streams using native browser DecompressionStream
         if (typeof DecompressionStream !== 'undefined') {
-let pos = 0;
-while (true) {
-const streamIdx = rawStr.indexOf('stream', pos);
-if (streamIdx === -1) break;
-let dataStart = streamIdx + 6;
+            let pos = 0;
+            while (true) {
+                const streamIdx = rawStr.indexOf('stream', pos);
+                if (streamIdx === -1) break;
+                let dataStart = streamIdx + 6;
 if (rawStr.charCodeAt(dataStart) === 13) dataStart++;
 if (rawStr.charCodeAt(dataStart) === 10) dataStart++;
 const endIdx = rawStr.indexOf('endstream', dataStart);
@@ -196,7 +194,6 @@ const outBuf = await new Response(ds.readable).arrayBuffer();
 const textStream = new TextDecoder('latin1').decode(outBuf);
 extractedChunks.push(parsePDFOperators(textStream));
 } catch (e) {
-// Fallback for raw deflate without zlib header
 try {
 const dsRaw = new DecompressionStream('deflate-raw');
 const writerRaw = dsRaw.writable.getWriter();
@@ -246,9 +243,11 @@ function between(text, startLabels, endLabels) {
 const lower = text.toLowerCase();
 let startPos = -1;
 for (let i = 0; i < startLabels.length; i++) {
-const idx = lower.indexOf(startLabels.at(i).toLowerCase());
+const label = startLabels.at(i);
+if (label === '') { startPos = 0; break; }
+const idx = lower.indexOf(label.toLowerCase());
 if (idx !== -1) {
-startPos = idx + startLabels.at(i).length;
+startPos = idx + label.length;
 break;
 }
 }
@@ -260,11 +259,10 @@ if (eIdx !== -1 && eIdx < endPos) {
 endPos = eIdx;
 }
 }
-let val = text.slice(startPos, endPos).replace(/^[\s:]+/, '').trim();
-return val;
+return text.slice(startPos, endPos).replace(/^[\s:]+/, '').trim();
 }
 function findAllBetween(text, startLabel, endLabels) {
-const results = [];
+const results = new Array();
 const lower = text.toLowerCase();
 const sLower = startLabel.toLowerCase();
 let searchFrom = 0;
@@ -314,7 +312,6 @@ const mobileDigits = mobileRaw.replace(/\D/g, '');
 if (mobileDigits) document.getElementById('mobile').value = mobileDigits;
 const emailRaw = between(clean, ["Email"], ["Quota", "Present Address", "Mailing"]);
 if (emailRaw.includes('@')) document.getElementById('email').value = emailRaw.split(' ').at(0);
-// Addresses (Present = index 0, Permanent = index 1)
 const cares = findAllBetween(clean, "Care Of", ["Vill", "Village"]);
 if (cares.length > 0) document.getElementById('present_care').value = cares.at(0);
 if (cares.length > 1) document.getElementById('perm_care').value = cares.at(1);
@@ -333,7 +330,6 @@ if (pos.length > 1) document.getElementById('perm_po').value = pos.at(1);
 const pcs = findAllBetween(clean, "Post Code", ["Permanent Address", "Academic", "Examination", "SSC"]);
 if (pcs.length > 0) document.getElementById('present_pc').value = pcs.at(0).replace(/\D/g, '').slice(0, 4);
 if (pcs.length > 1) document.getElementById('perm_pc').value = pcs.at(1).replace(/\D/g, '').slice(0, 4);
-// SSC Row
 const sscBlock = between(clean, ["S.S.C"], ["H.S.C", "Diploma"]);
 if (sscBlock) {
 const parts = sscBlock.split(' ');
@@ -341,15 +337,13 @@ if (parts.length > 0) document.getElementById('ssc_board').value = parts.at(0);
 if (parts.length > 1) document.getElementById('ssc_roll').value = parts.at(1);
 const gpaIdx = sscBlock.indexOf('GPA');
 if (gpaIdx !== -1) {
-const afterGpa = sscBlock.slice(gpaIdx + 3).trim().split(' ');
-document.getElementById('ssc_gpa').value = afterGpa.at(0);
+document.getElementById('ssc_gpa').value = sscBlock.slice(gpaIdx + 3).trim().split(' ').at(0);
 }
 const yearMatch = sscBlock.match(/\b(19|20)\d{2}\b/);
 if (yearMatch) document.getElementById('ssc_year').value = yearMatch.at(0);
 const groupText = between(sscBlock, ["Out of 5)", "Out of 5"], ["20", "19"]);
 if (groupText) document.getElementById('ssc_group').value = groupText;
 }
-// HSC Row
 const hscBlock = between(clean, ["H.S.C"], ["B.Sc", "B.A", "B.B.A", "B.Com", "Graduation", "Honours"]);
 if (hscBlock) {
 const parts = hscBlock.split(' ');
@@ -357,15 +351,13 @@ if (parts.length > 0) document.getElementById('hsc_board').value = parts.at(0);
 if (parts.length > 1) document.getElementById('hsc_roll').value = parts.at(1);
 const gpaIdx = hscBlock.indexOf('GPA');
 if (gpaIdx !== -1) {
-const afterGpa = hscBlock.slice(gpaIdx + 3).trim().split(' ');
-document.getElementById('hsc_gpa').value = afterGpa.at(0);
+document.getElementById('hsc_gpa').value = hscBlock.slice(gpaIdx + 3).trim().split(' ').at(0);
 }
 const yearMatch = hscBlock.match(/\b(19|20)\d{2}\b/);
 if (yearMatch) document.getElementById('hsc_year').value = yearMatch.at(0);
 const groupText = between(hscBlock, ["Out of 5)", "Out of 5"], ["20", "19"]);
 if (groupText) document.getElementById('hsc_group').value = groupText;
 }
-// Graduation Row
 const graStart = clean.includes('B.Sc Engineering') ? 'B.Sc Engineering' : (clean.includes('B.Sc') ? 'B.Sc' : (clean.includes('B.B.A') ? 'B.B.A' : 'B.A'));
 const graBlock = between(clean, [graStart], ["M.Sc", "M.A", "M.B.A", "M.Com", "Masters", "Experience", "Declaration"]);
 if (graBlock) {
@@ -381,7 +373,6 @@ if (sub) document.getElementById('gra_sub').value = sub;
 const yearMatch = graBlock.match(/\b(19|20)\d{2}\b/);
 if (yearMatch) document.getElementById('gra_year').value = yearMatch.at(0);
 }
-// Masters Row
 const masStart = clean.includes('M.Sc Engineering') ? 'M.Sc Engineering' : (clean.includes('M.Sc') ? 'M.Sc' : (clean.includes('M.B.A') ? 'M.B.A' : 'M.A'));
 const masBlock = between(clean, [masStart], ["Experience", "Professional", "Declaration", "I declare"]);
 if (masBlock) {
@@ -454,9 +445,9 @@ return;
 }
 if (profiles.length === 0) profiles.push(data);
 else profiles[currentIndex] = data;
-localStorage.setItem('tt_profiles_v7', JSON.stringify(profiles));
+localStorage.setItem('tt_profiles_v8', JSON.stringify(profiles));
 renderProfiles();
-setStatus('✅ Profile saved! Copy the updated Bookmarklet below.', '#006a4e');
+setStatus('✅ Profile saved! Copy or drag the updated Bookmarklet below.', '#006a4e');
 }
 function generateScript() {
 const d = profiles.at(currentIndex) || {};
@@ -478,7 +469,7 @@ document.getElementById('deleteBtn').addEventListener('click', function() {
 if (profiles.length === 0) return;
 profiles.splice(currentIndex, 1);
 currentIndex = 0;
-localStorage.setItem('tt_profiles_v7', JSON.stringify(profiles));
+localStorage.setItem('tt_profiles_v8', JSON.stringify(profiles));
 loadProfile(0);
 });
 document.getElementById('sameAddress').addEventListener('change', function() {
@@ -504,7 +495,7 @@ if (!file) return;
 const reader = new FileReader();
 reader.onload = function() {
 profiles = JSON.parse(reader.result);
-localStorage.setItem('tt_profiles_v7', JSON.stringify(profiles));
+localStorage.setItem('tt_profiles_v8', JSON.stringify(profiles));
 currentIndex = 0;
 loadProfile(0);
 };
@@ -512,9 +503,10 @@ reader.readAsText(file);
 });
 document.getElementById('copyBtn').addEventListener('click', function() {
 navigator.clipboard.writeText(generateScript()).then(function() {
-alert('Bookmarklet code copied! Paste it into a Safari Bookmark URL.');
+alert('Bookmarklet code copied!');
 });
 });
 if (profiles.length > 0) loadProfile(0);
 else renderProfiles();
+setStatus('Ready. Select your PDF above.', '#006a4e');
 });
